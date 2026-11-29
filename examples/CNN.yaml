@@ -1,0 +1,17 @@
+transit:
+  pl_name: "Planet"
+classifier:
+  type: cnn # [cnn, rf] for Convolutional Neural Network and Random Forest
+
+  random_state: 42
+  epochs: 10
+  convolve: True
+  classification_layers: [512, 256, 128]
+  n_bins: 1000
+  samples_per_class: 350
+  
+  csv_path: "/Users/lucaslawrence/Documents/GitHub/cautionary_tale/examples/tess_data.csv"
+  make_plots: True
+  
+  data_path: "examples/TessEvaluationData.csv"
+  model_path: "examples/cnn_model"

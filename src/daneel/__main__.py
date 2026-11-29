@@ -2,6 +2,7 @@ import argparse
 from datetime import datetime, timezone
 
 from daneel.detection import Transit
+from daneel.detection import RFClassifier, CNNClassifier, DTClassifier
 from daneel.parameters import Parameters
 
 
@@ -19,10 +20,13 @@ def main():
 
     actions = parser.add_mutually_exclusive_group(required=True)
     actions.add_argument("-t", "--transit", action="store_true", help="Plot a transit light curve")
-
-    actions.add_argument("-d", "--detect", action="store_true", help="Run exoplanet detection")
+    actions.add_argument("-d", "--detect", "--detection", action="store_true", help="Run exoplanet detection")
     actions.add_argument("-a", "--atmosphere", action="store_true", help="Run atmospheric characterisation")
     parser.add_argument("-o", "--output", default="lc.png", help="Output image for --transit")
+
+    parser.add_argument("-m", "--model", default=None, help="Classification Model for --detect")
+    parser.add_argument("-dm", "-detection_mode", default="train", help="Detection modality for --detect: train or evaluate")
+    parser.add_argument("-of", "--output_folder", default="model")
 
     args = parser.parse_args()
 
@@ -30,12 +34,54 @@ def main():
     start = datetime.now(timezone.utc)
 
     input_pars = Parameters(args.input_file).params
-
     if args.transit:
         transit = Transit(input_pars['transit'])
         transit.plot_light_curve(args.output)
     elif args.detect:
-        parser.error("detection is not implemented yet; use --transit")
+        # In case no model given in the daneel command, look for it in the input file
+        if args.model == None:
+            if input_pars['classifier']['type'] in ['dt', 'rf', 'cnn']:
+                args.model = input_pars['classifier']['type']
+            else:
+                args.model = 'rf'
+                print('No model choice found, defaulting to RF model...')
+        if args.model == 'cnn':     # CNN
+            detect = CNNClassifier(input_pars['classifier'])
+            if args.dm == "train":
+                detect.run()
+                detect.save_model(args.output_folder)
+                if detect.make_plots:
+                    detect.plot_all(args.output_folder)
+            elif args.dm == "evaluate":
+                detect.load_trained_model()
+                detect.evaluate_model()
+        elif args.model == 'rf':    # Random Forest
+            detect = RFClassifier(input_pars['classifier'])
+            if args.dm == "train":
+                detect.run()
+                detect.save_model(args.output_folder)
+                if detect.make_plots:
+                    detect.make_statistic_plots(args.output_folder)
+            elif args.dm == "evaluate":
+                detect.load_trained_model()
+                detect.load_eval_data()
+                preds, probs = detect.predict_transit()
+                print('Predictions:')
+                print(preds)
+                print('Probabilities:')
+                print(probs)
+        elif args.model == 'dt':    # Decision Tree
+            detect = DTClassifier(input_pars['classifier'])
+            if args.dm == "train":
+                detect.run()
+                detect.save_model(args.output_folder)
+                if detect.make_plots:
+                    detect.make_statistic_plots(args.output_folder)
+            elif args.dm == "evaluate":
+                detect.load_trained_model()
+                detect.evaluate_model()
+        else:
+            print('Unknown or unimplemented model')
     elif args.atmosphere:
         parser.error("atmospheric characterisation is not implemented yet; use --transit")
 
