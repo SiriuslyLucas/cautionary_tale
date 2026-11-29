@@ -47,6 +47,8 @@ python [PATH TO DANEEL SRC]/src/daneel/__main__.py -i <input_file> --transit [--
 - `-d, --detect`: Reserved for the course detection exercise
 - `-a, --atmosphere`: Reserved for the course atmosphere exercise
 - `-o, --output`: Output path for the transit plot (default: `lc.png`)
+-`-dm, -detection_mode`: Detection modality, either train (to train a CNN/RF) or evaluate
+-`-of, --output_folder`: Output folder for training a CNN/RF/DT model (default: `model`)
 
 ### Examples
 
@@ -57,6 +59,12 @@ daneel -i examples/K2-18b.yaml --transit --output K2-18b_lightcurve.png
 
 # Run exoplanet detection
 daneel -i examples/params.yaml --transit --output lightcurve.png
+
+# Train a CNN Model to recognize transits in TESS flux data
+daneel -i examples/CNN.yaml --detect -m cnn -dm train -of cnn_model
+
+# Evaluate transit data using a trained RF model
+daneel -i examples/RF.yaml --d -m rf -dm evaluate
 
 # Run atmospheric characterization
 daneel -i examples/params.yaml --detect
