@@ -1,0 +1,146 @@
+Task D - Random Forest classification of TESS light curves
+Code: transit_analysis_machine_learning.ipynb (unchanged); only n_estimators and max_depth varied
+Same train/test split for all configurations (test_size=0.2, stratify=y, random_state=42)
+Test set: 189 light curves (95 Non-Planet, 94 Planet)
+Other settings: min_samples_leaf=1, max_features='sqrt', bootstrap=True, class_weight=None, oob_score=True
+
+======================================================================
+CONFIGURATION 1: n_estimators=1, max_depth=None
+======================================================================
+Confusion matrix (rows = true, columns = predicted):
+                   Pred Non-Planet  Pred Planet
+  True Non-Planet               74           21
+  True Planet                   28           66
+Precision (Planet): 0.7586
+
+Notebook output:
+OOB Score: 0.5543
+
+======================================================================
+THRESHOLD OPTIMIZATION & EVALUATION
+======================================================================
+Optimal threshold: 1.0000 (default=0.5)
+  At this threshold: TPR=0.7021, FPR=0.2211
+AUC-ROC: 0.7405
+Accuracy @0.5: 0.7407 (74.07%)
+Accuracy @1.0000: 0.7407 (74.07%)
+
+Classification report (optimal threshold):
+              precision    recall  f1-score   support
+
+  Non-Planet     0.7255    0.7789    0.7513        95
+      Planet     0.7586    0.7021    0.7293        94
+
+    accuracy                         0.7407       189
+   macro avg     0.7421    0.7405    0.7403       189
+weighted avg     0.7420    0.7407    0.7403       189
+
+Saved: confusion_matrix_rf_config1.png
+
+======================================================================
+CONFIGURATION 2: n_estimators=50, max_depth=5
+======================================================================
+Confusion matrix (rows = true, columns = predicted):
+                   Pred Non-Planet  Pred Planet
+  True Non-Planet               73           22
+  True Planet                    5           89
+Precision (Planet): 0.8018
+
+Notebook output:
+OOB Score: 0.7929
+
+======================================================================
+THRESHOLD OPTIMIZATION & EVALUATION
+======================================================================
+Optimal threshold: 0.4350 (default=0.5)
+  At this threshold: TPR=0.9468, FPR=0.2316
+AUC-ROC: 0.9030
+Accuracy @0.5: 0.8360 (83.60%)
+Accuracy @0.4350: 0.8571 (85.71%)
+
+Classification report (optimal threshold):
+              precision    recall  f1-score   support
+
+  Non-Planet     0.9359    0.7684    0.8439        95
+      Planet     0.8018    0.9468    0.8683        94
+
+    accuracy                         0.8571       189
+   macro avg     0.8688    0.8576    0.8561       189
+weighted avg     0.8692    0.8571    0.8560       189
+
+Saved: confusion_matrix_rf_config2.png
+
+======================================================================
+CONFIGURATION 3: n_estimators=200, max_depth=15
+======================================================================
+Confusion matrix (rows = true, columns = predicted):
+                   Pred Non-Planet  Pred Planet
+  True Non-Planet               72           23
+  True Planet                    3           91
+Precision (Planet): 0.7982
+
+Notebook output:
+OOB Score: 0.8029
+
+======================================================================
+THRESHOLD OPTIMIZATION & EVALUATION
+======================================================================
+Optimal threshold: 0.4050 (default=0.5)
+  At this threshold: TPR=0.9681, FPR=0.2421
+AUC-ROC: 0.9047
+Accuracy @0.5: 0.8571 (85.71%)
+Accuracy @0.4050: 0.8624 (86.24%)
+
+Classification report (optimal threshold):
+              precision    recall  f1-score   support
+
+  Non-Planet     0.9600    0.7579    0.8471        95
+      Planet     0.7982    0.9681    0.8750        94
+
+    accuracy                         0.8624       189
+   macro avg     0.8791    0.8630    0.8610       189
+weighted avg     0.8796    0.8624    0.8610       189
+
+Saved: confusion_matrix_rf_config3.png
+
+======================================================================
+CONFIGURATION 4: n_estimators=500, max_depth=None
+======================================================================
+Confusion matrix (rows = true, columns = predicted):
+                   Pred Non-Planet  Pred Planet
+  True Non-Planet               71           24
+  True Planet                    2           92
+Precision (Planet): 0.7931
+
+Notebook output:
+OOB Score: 0.8071
+
+======================================================================
+THRESHOLD OPTIMIZATION & EVALUATION
+======================================================================
+Optimal threshold: 0.3960 (default=0.5)
+  At this threshold: TPR=0.9787, FPR=0.2526
+AUC-ROC: 0.9050
+Accuracy @0.5: 0.8466 (84.66%)
+Accuracy @0.3960: 0.8624 (86.24%)
+
+Classification report (optimal threshold):
+              precision    recall  f1-score   support
+
+  Non-Planet     0.9726    0.7474    0.8452        95
+      Planet     0.7931    0.9787    0.8762        94
+
+    accuracy                         0.8624       189
+   macro avg     0.8829    0.8630    0.8607       189
+weighted avg     0.8833    0.8624    0.8606       189
+
+Saved: confusion_matrix_rf_config4.png
+
+======================================================================
+SUMMARY
+======================================================================
+#    n_estimators  max_depth  Precision      AUC
+1               1       None     0.7586   0.7405
+2              50          5     0.8018   0.9030
+3             200         15     0.7982   0.9047
+4             500       None     0.7931   0.9050
