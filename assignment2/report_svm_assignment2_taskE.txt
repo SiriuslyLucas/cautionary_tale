@@ -1,0 +1,12 @@
+Task E - Support Vector Machine (sklearn.svm.SVC)
+Split: test_size=0.2, stratify=y, random_state=42; training set balanced to 350 per class
+Hyperparameters: kernel=rbf, C=1.0, gamma=scale
+Decision threshold (Youden J): 0.9801
+
+Confusion matrix (rows = true, columns = predicted):
+                  Pred Non-Planet  Pred Planet
+  True Non-Planet              85           10
+  True Planet                  67           27
+
+Precision: 0.7297
+AUC-ROC:   0.5035
