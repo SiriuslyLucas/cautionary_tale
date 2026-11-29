@@ -1,0 +1,44 @@
+Task E - Decision Tree
+Code: DTClassifier Class integrated into Daneel (in classifiers.py)
+Parameters: max_depth=None, min_samples_leaf=1, min_samples_split=2, max_features=None, max_leaf_nodes=None, ccp_alpha=0.00
+
+Confusion matrix (rows = true, columns = predicted):
+                  Pred Non-Planet  Pred Planet
+  True Non-Planet              79           16
+  True Planet                  24           70
+
+======================================================================
+LOADING DATA
+======================================================================
+Dataset: 944 samples
+Original distribution:
+  Class 0: 472, Class 1: 472
+  Ratio: 1.00:1
+Initial split - Train: 755, Test: 189
+
+======================================================================
+CREATING BALANCED DATASET
+======================================================================
+Original - Class 0: 377, Class 1: 378
+Balanced - Class 0: 350, Class 1: 350
+Final - X_train: (700, 1000), X_test: (189, 1000)
+Train dist: 0=350, 1=350
+
+======================================================================
+THRESHOLD OPTIMIZATION & EVALUATION
+======================================================================
+Optimal threshold: 1.0000 (default=0.5)
+  At this threshold: TPR=0.7447, FPR=0.1684
+AUC-ROC: 0.7881
+Accuracy @0.5: 0.7884 (78.84%)
+Accuracy @1.0000: 0.7884 (78.84%)
+
+Classification report (optimal threshold):
+              precision    recall  f1-score   support
+
+  Non-Planet     0.7670    0.8316    0.7980        95
+      Planet     0.8140    0.7447    0.7778        94
+
+    accuracy                         0.7884       189
+   macro avg     0.7905    0.7881    0.7879       189
+weighted avg     0.7903    0.7884    0.7879       189
