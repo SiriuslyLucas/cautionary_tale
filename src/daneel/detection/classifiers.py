@@ -478,9 +478,6 @@ class RFClassifier:
         self.evaluate_with_optimal_threshold()
         return self.best_thresh
 
-    def fit(self, X, y):
-        raise NotImplementedError("Random-forest training is a course exercise")
-
 
 class CNNClassifier:
     """Placeholder for the CNN exercise."""
@@ -510,9 +507,7 @@ class CNNClassifier:
 
     def focal_loss(self, gamma=2.5, alpha=0.75):
         """
-        Focal loss optimized for severe imbalance (binary).
-        Any bugs or strange behavior may arise from this function, which may or may not be integrated properly
-        into daneel
+        Custom focal loss optimized for severe imbalance (binary).
         """
 
         def focal_loss_fixed(y_true, y_pred):
@@ -979,8 +974,10 @@ class CNNClassifier:
         modelpath = self.save_path + '/' + foldername
         self.cnnmodel.save(modelpath + '/tess_cnn_model.keras')
         np.save(modelpath + '/cnn_optimal_threshold.npy', self.best_thresh)
+        joblib.dump(self.scaler, modelpath + '/cnn_scaler.joblib')
         print("Saved: {0:s}/tess_cnn_model.joblib, {1:s}/cnn_optimal_threshold.npy".format(
             modelpath, modelpath))
+        print("Saved: {0:s}/cnn_scaler.joblib".format(modelpath))
 
     def load_trained_model(self):
         """
@@ -998,7 +995,12 @@ class CNNClassifier:
 
         self.cnnmodel = model
         self.best_thresh = thresh
-        return self.cnnmodel, self.best_thresh
+        # Attempt to load a saved scaler from the model directory, to apply to test data
+        try:
+            self.scaler = joblib.load(self.model_path + '/cnn_scaler.joblib')
+        except:
+            self.scaler = None
+        return self.cnnmodel, self.best_thresh, self.scaler
 
     def load_eval_data(self):
         """
@@ -1010,6 +1012,12 @@ class CNNClassifier:
         df = pd.read_csv(self.data_path)
         flux_cols = [f'flux_{i:04d}' for i in range(1000)]
         fluxes = df[flux_cols].values
+        # Scale fluxes using loaded scaler, if available
+        # Since we trained on scaled data, we should apply our scaler to evaluation data, if possible
+        if self.scaler != None:
+            fluxes = self.scaler.transform(fluxes)
+        else:
+            print("No scaler found, evaluating raw input data...")
         # Reshaping the fluxes seems to prevent "unknown rank" errors when predicting
         fluxes = fluxes.reshape(np.shape(fluxes)[0], np.shape(fluxes)[1], 1)
         label = df['label'].values
@@ -1032,7 +1040,7 @@ class CNNClassifier:
     def run(self):
         """
         Runs the model building pipeline and saves the trained model in self.cnnmodel, while returning
-        the optimal threshold (partly for debugging porposes)
+        the optimal threshold (partly for debugging purposes)
         Returns
         -------
         Optimally calculated threshold for evaluating predictions
@@ -1053,17 +1061,12 @@ class CNNClassifier:
                 self.load_trained_model()
             except:
                 print("No initialized or pretrained model found, please add or generate one")
-        try:
-            self.load_eval_data()
-            preds, probs = self.predict_transit()
-            print('Predictions: ' + str(preds))
-            print('Probabilities: ' + str(probs))
-            print('Optimal Threshold: ' + str(self.best_thresh))
-        except:
-            print("Something went wrong")
-
-    def fit(self, X, y):
-        raise NotImplementedError("CNN training is a course exercise")
+        # Load evaluation data and output predictions, probabilities, and best threshold
+        self.load_eval_data()
+        preds, probs = self.predict_transit()
+        print('Predictions: ' + str(preds))
+        print('Probabilities: ' + str(probs))
+        print('Optimal Threshold: ' + str(self.best_thresh))
 
 
 class DTClassifier:

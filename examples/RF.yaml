@@ -13,7 +13,7 @@ classifier:
   n_bins: 1000
   samples_per_class: 350
   
-  csv_path: "/Users/lucaslawrence/Documents/GitHub/cautionary_tale/examples/tess_data.csv"
+  csv_path: "examples/tess_data.csv"
   make_plots: True
   
   data_path: "examples/TessEvaluationData.csv"
