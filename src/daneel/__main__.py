@@ -70,12 +70,7 @@ def main():
                     detect.make_statistic_plots(args.output_folder)
             elif args.dm == "evaluate":
                 detect.load_trained_model()
-                detect.load_eval_data()
-                preds, probs = detect.predict_transit()
-                print('Predictions:')
-                print(preds)
-                print('Probabilities:')
-                print(probs)
+                detect.evaluate_model()
         elif args.model == 'dt':    # Decision Tree
             detect = DTClassifier(input_pars['classifier'])
             if args.dm == "train":

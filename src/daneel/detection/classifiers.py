@@ -29,7 +29,12 @@ np.random.seed(RANDOM_STATE)
 target_dir = ''
 
 class RFClassifier:
-    """Placeholder for the random-forest exercise."""
+    """
+    Random Forest Classifier class
+
+    Class for training and/or evaluating a Random Forest model
+    Evaluation data should contain TESS flux values, with properly indexed flux columns
+    """
     def __init__(self, paramsdic={}):
         """
         Initializes rf classifier from given hyperparameters
@@ -422,7 +427,7 @@ class RFClassifier:
         Fluxes and corresponding labels (as 1D arrays)
         """
         df = pd.read_csv(self.data_path)
-        flux_cols = [f'flux_{i:04d}' for i in range(1000)]
+        flux_cols = [c for c in df.columns if c.startswith('flux_') and not c.startswith('flux_err')]
         fluxes = df[flux_cols].values
         label = df['label'].values
         self.fluxes = fluxes
@@ -462,6 +467,7 @@ class RFClassifier:
             preds, probs = self.predict_transit()
             print('Prediction: ' + str(preds))
             print('Probability: ' + str(probs))
+            print('Best Threshold: ' + str(self.best_thresh))
         except:
             print("No data found")
 
@@ -480,7 +486,13 @@ class RFClassifier:
 
 
 class CNNClassifier:
-    """Placeholder for the CNN exercise."""
+    """
+    CNN Classifier class
+
+    This class is used to train and evaluate/predict with a CNN model, following input parameters
+    For evaluating/predicting, the evaluate_model() method can be used on TESS data with labeled and indexed
+    flux columns
+    """
     def __init__(self, paramsdic={}):
         """
         Initialize Convolutional Neural Net object
@@ -1010,10 +1022,10 @@ class CNNClassifier:
         Loaded fluxes with corresponding labels (1=transit, 0=no transit)
         """
         df = pd.read_csv(self.data_path)
-        flux_cols = [f'flux_{i:04d}' for i in range(1000)]
+        flux_cols = [c for c in df.columns if c.startswith('flux_') and not c.startswith('flux_err')]
         fluxes = df[flux_cols].values
         # Scale fluxes using loaded scaler, if available
-        # Since we trained on scaled data, we should apply our scaler to evaluation data, if possible
+        # Since we trained on scaled data, we should apply our scaler to evaluation data
         if self.scaler != None:
             fluxes = self.scaler.transform(fluxes)
         else:
@@ -1071,11 +1083,16 @@ class CNNClassifier:
 
 class DTClassifier:
     """
+    Decision Tree classifier class
 
+    This class is used to train and predict with a Decision Tree model, trainable with custom parameters from a
+    YAML file
+    Evaluation flux data should be in TESS format with labeled flux columns
+    This class is very similar to the Random Forest class, with similar methods and outputs
     """
     def __init__(self, paramsdic={}):
         """
-
+        Initialize DT object with desired parameters
         """
         self.max_depth = paramsdic.get("max_depth", 4)
         self.min_samples_split = paramsdic.get("min_samples_split", 5)
@@ -1396,10 +1413,10 @@ class DTClassifier:
 
     def load_trained_model(self):
         """
-        Loads a trained model, saving it under self.model
+        Loads a trained model, saving it under self.dtmodel
         Returns
         -------
-        Trained RF Model (as object) and optimal or default probability threshold
+        Trained DT Model (as object) and optimal or default probability threshold
         """
         model = joblib.load(self.model_path + '/tess_dt_model.joblib')
         try:
@@ -1413,11 +1430,13 @@ class DTClassifier:
 
     def load_eval_data(self):
         """
-        Loads TESS data in CSV format to be evaluated by a trained RF model
-        :return:
+        Loads TESS data in CSV format to be evaluated by a trained DT model
+        Returns
+        -------
+        fluxes and label, as arrays
         """
         df = pd.read_csv(self.data_path)
-        flux_cols = [f'flux_{i:04d}' for i in range(1000)]
+        flux_cols = [c for c in df.columns if c.startswith('flux_') and not c.startswith('flux_err')]
         fluxes = df[flux_cols].values
         label = df['label'].values
         self.fluxes = fluxes
@@ -1444,8 +1463,8 @@ class DTClassifier:
 
     def evaluate_model(self):
         """
-        Evaluate model on TESS data
-        :return:
+        Evaluate model on TESS data, printing model predictions, corresponding probabilities, and the optimal
+        probability threshold
         """
         if self.dtmodel == False:
             try:
