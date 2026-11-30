@@ -1,8 +1,6 @@
 import argparse
 from datetime import datetime, timezone
 
-from daneel.detection import Transit
-from daneel.detection import RFClassifier, CNNClassifier, DTClassifier
 from daneel.parameters import Parameters
 
 
@@ -22,6 +20,7 @@ def main():
     actions.add_argument("-t", "--transit", action="store_true", help="Plot a transit light curve")
     actions.add_argument("-d", "--detect", "--detection", action="store_true", help="Run exoplanet detection")
     actions.add_argument("-a", "--atmosphere", action="store_true", help="Run atmospheric characterisation")
+    actions.add_argument("--dream", action="store_true", help="Train a GAN and generate synthetic transit light curves")
     parser.add_argument("-o", "--output", default="lc.png", help="Output image for --transit")
 
     parser.add_argument("-m", "--model", default=None, help="Classification Model for --detect")
@@ -35,10 +34,16 @@ def main():
 
     input_pars = Parameters(args.input_file).params
     supported_models = ['dt', 'rf', 'cnn'] # Implemented models to choose from
+    # Each action imports only what it needs: daneel.detection loads TensorFlow,
+    # which must not be loaded together with PyTorch (used by --dream).
     if args.transit:
+        from daneel.detection import Transit
+
         transit = Transit(input_pars['transit'])
         transit.plot_light_curve(args.output)
     elif args.detect:
+        from daneel.detection import RFClassifier, CNNClassifier, DTClassifier
+
         # In case no model given in the daneel command, look for it in the input file
         if args.model == None:
             if input_pars['classifier']['type'] in supported_models:
@@ -85,6 +90,13 @@ def main():
             print('Unknown or unimplemented model')
     elif args.atmosphere:
         parser.error("atmospheric characterisation is not implemented yet; use --transit")
+    elif args.dream:
+        if "dream" not in input_pars:
+            parser.error("--dream needs a 'dream' section in the YAML file (see examples/dream.yaml)")
+        # imported here so torch is only needed for --dream
+        from daneel.dream import dream
+
+        dream(input_pars["dream"])
 
     finish = datetime.now(timezone.utc)
     print(f"Daneel completed in {(finish - start).total_seconds():.2f}s")

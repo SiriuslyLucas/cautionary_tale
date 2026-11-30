@@ -1,0 +1,7 @@
+# Parameters for: daneel -i examples/dream.yaml --dream
+# (network settings are at the top of src/daneel/dream/gan.py, as in the PyTorch tutorial)
+dream:
+  data_path: "examples/tess_data.csv"     # training data
+  output_dir: "assignment2/taskI_dream"   # figures and generated curves go here
+  num_epochs: 200                         # number of training epochs
+  label: 1                                # train on planets only (1); null = all curves
