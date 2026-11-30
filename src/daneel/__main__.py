@@ -34,15 +34,16 @@ def main():
     start = datetime.now(timezone.utc)
 
     input_pars = Parameters(args.input_file).params
+    supported_models = ['dt', 'rf', 'cnn'] # Implemented models to choose from
     if args.transit:
         transit = Transit(input_pars['transit'])
         transit.plot_light_curve(args.output)
     elif args.detect:
         # In case no model given in the daneel command, look for it in the input file
         if args.model == None:
-            if input_pars['classifier']['type'] in ['dt', 'rf', 'cnn']:
+            if input_pars['classifier']['type'] in supported_models:
                 args.model = input_pars['classifier']['type']
-            else:
+            else: # If everything fails, default to random forest model
                 args.model = 'rf'
                 print('No model choice found, defaulting to RF model...')
         if args.model == 'cnn':     # CNN

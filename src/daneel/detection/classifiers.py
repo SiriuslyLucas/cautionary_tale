@@ -1,28 +1,27 @@
 import os
+
+import joblib
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
-from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import (
     confusion_matrix, classification_report, accuracy_score,
     roc_auc_score, roc_curve, precision_recall_curve, average_precision_score
 )
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.tree import DecisionTreeClassifier  # Import Decision Tree Classifier
 
-from sklearn.tree import DecisionTreeClassifier # Import Decision Tree Classifier
-from sklearn import metrics #Import scikit-learn metrics module for accuracy calculation
-
+# Import tensor flow and necessary classes, this import sequence can likely be further optimized
 import tensorflow as tf
 from tensorflow import keras
 from tensorflow.keras import layers, models, regularizers
 from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau, ModelCheckpoint
 import tensorflow.keras.backend as K
 
-import joblib
-
 # Reproducibility
-RANDOM_STATE = 42
+RANDOM_STATE = 42 # Default value, can be changed
 np.random.seed(RANDOM_STATE)
 
 """Classifier interfaces reserved for the detection course exercises."""
@@ -41,6 +40,7 @@ class RFClassifier:
         self.n_estimators = paramsdic.get("n_estimators", 500)
         self.max_depth = paramsdic.get("max_depth", None)
         self.min_samples_leaf = paramsdic.get("min_samples_leaf", 1)
+        self.min_samples_split = paramsdic.get("min_samples_split", 2)
         self.max_features = paramsdic.get("max_features",'sqrt')
         self.bootstrap = paramsdic.get("bootstrap", True)
         self.class_weight = paramsdic.get("class_weight", None)
@@ -61,9 +61,7 @@ class RFClassifier:
 
     def create_balanced_dataset(self, X, y):
         """
-
-        :param X:
-        :param y:
+        Creates a balanced dataset for training
         :return:
         """
         print("\n" + "=" * 70)
@@ -113,8 +111,10 @@ class RFClassifier:
     def load_data(self, use_scaler=False):
         """
         Load TESS data from csv file for training and testing
-        :param use_scaler:
-        :return:
+        :param
+        use_scaler: Boolean
+        :returns
+        Training and test data for fluxes, labels, test metadata, test flux errors, scaler
         """
         print("\n" + "=" * 70)
         print("LOADING DATA")
@@ -175,13 +175,16 @@ class RFClassifier:
 
     def build_random_forest(self):
         """
-
-        :return:
+        Build RF model, using input parameters
+        Returns
+        -------
+        Untrained RF Model object
         """
         rf = RandomForestClassifier(
             n_estimators=self.n_estimators,
             max_depth=self.max_depth,
             min_samples_leaf=self.min_samples_leaf,
+            min_samples_split=self.min_samples_split,
             max_features=self.max_features,
             bootstrap=self.bootstrap,
             class_weight=self.class_weight,
@@ -194,8 +197,10 @@ class RFClassifier:
 
     def train_model(self):
         """
-
-        :return:
+        Train the initialized RF model
+        Returns
+        --------
+        RF Model object
         """
         self.rfmodel.fit(self.X_train, self.y_train)
         if hasattr(self.rfmodel, 'oob_score_') and self.rfmodel.oob_score_ is not None:
@@ -204,8 +209,10 @@ class RFClassifier:
 
     def evaluate_with_optimal_threshold(self):
         """
-
-        :return:
+        Evaluates the RF model and calculates best threshold for binary classification
+        Returns
+        -------
+        Best predictions, corresponding probabilities, calculated best threshold
         """
         print("\n" + "=" * 70)
         print("THRESHOLD OPTIMIZATION & EVALUATION")
@@ -241,7 +248,12 @@ class RFClassifier:
         return y_pred_best, proba, best_thresh, (fpr, tpr, thresholds)
 
     def plot_confusion_matrix_image(self, foldername='rf_model'):
-        #y_true, y_pred, threshold
+        """
+        Plots confusion matrix of RF model, after evaluation
+        Parameters
+        ----------
+        foldername: str
+        """
         cm = confusion_matrix(self.y_test, self.y_pred_best)
         fig = plt.figure(figsize=(6, 5))
         ax = plt.gca()
@@ -405,7 +417,9 @@ class RFClassifier:
     def load_eval_data(self):
         """
         Loads TESS data in CSV format to be evaluated by a trained RF model
-        :return:
+        Returns
+        -------
+        Fluxes and corresponding labels (as 1D arrays)
         """
         df = pd.read_csv(self.data_path)
         flux_cols = [f'flux_{i:04d}' for i in range(1000)]
@@ -436,9 +450,6 @@ class RFClassifier:
     def evaluate_model(self):
         """
         Evaluates/tests trained model against evaluation data
-        :returns
-        --------
-
         """
         if self.rfmodel == False:
             try:
@@ -648,6 +659,7 @@ class CNNClassifier:
         print("BUILDING SIMPLIFIED CNN")
         print("=" * 70)
 
+        # Start the model, with input shape depending on whether or not user choses to include convolution
         if convolve:
             model = models.Sequential([
                 layers.Input(shape=(self.n_bins, 1))
@@ -1065,6 +1077,8 @@ class DTClassifier:
         self.max_depth = paramsdic.get("max_depth", 4)
         self.min_samples_split = paramsdic.get("min_samples_split", 5)
         self.min_samples_leaf = paramsdic.get("min_samples_leaf", 10)
+        self.max_leaf_nodes = paramsdic.get("max_leaf_nodes", None)
+        self.max_features = paramsdic.get("max_features", None)
         self.ccp_alpha = paramsdic.get("ccp_alpha", 0.01)
         self.oob_score = paramsdic.get("oob_score", True)
 
@@ -1187,6 +1201,8 @@ class DTClassifier:
             max_depth=self.max_depth,
             min_samples_split=self.min_samples_split,
             min_samples_leaf=self.min_samples_leaf,
+            max_features=self.max_features,
+            max_leaf_nodes=self.max_leaf_nodes,
             ccp_alpha=self.ccp_alpha
         )
         self.dtmodel = dtc
@@ -1425,7 +1441,7 @@ class DTClassifier:
 
     def evaluate_model(self):
         """
-
+        Evaluate model on TESS data
         :return:
         """
         if self.dtmodel == False:
