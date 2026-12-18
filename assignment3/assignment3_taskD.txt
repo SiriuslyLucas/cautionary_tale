@@ -1,0 +1,33 @@
+Assignment 3 - Task D: retrieval of the real JWST transmission spectrum of K2-18 b
+Data: Madhusudhan et al. 2023 (ApJL 956, L13), NIRISS SOSS + NIRSpec G395H, 4411 points, 0.85-5.17 um
+Optimizer: Nestle (nested sampling), 50 live points
+
+FIXED parameters
+  Star: blackbody, T_eff = 3457 K, R_s = 0.411 R_sun
+  Planet mass: 8.63 M_earth
+  Fill gases: H2 + He, He/H2 = 0.172
+  Temperature profile: isothermal (only T retrieved)
+  Atmosphere: 100 layers, 1e-4 - 1e6 Pa
+  Contributions: absorption (H2O, CH4, CO2, CO), CIA (H2-H2, H2-He), Rayleigh
+  No clouds/hazes, no offset between NIRISS and NIRSpec
+
+RETRIEVED parameters (priors: log10 X in [-12, -1]; T in [100, 600] K; Rp in [0.15, 0.30] R_jup)
+parameter          retrieved       +err       -err   published (Madhusudhan+2023)
+planet_radius         0.2131     0.0007     0.0005   0.2326 +0.00802 -0.00802
+T                   244.5235    61.2859    64.3495   242 +79 -57
+H2O (log10)          -6.8092     2.3277     3.0047   < -3.06 (95%)
+CH4 (log10)          -1.5712     0.4001     0.7359   -1.74 +0.59 -0.69
+CO2 (log10)          -1.3756     0.1986     0.4902   -2.09 +0.51 -0.94
+CO (log10)           -8.9000     2.9527     2.1095   < -3.50 (95%)
+
+95% upper limits (log10 mixing ratio) from this retrieval:
+  H2O  < -3.16
+  CH4  < -1.07
+  CO2  < -1.08
+  CO   < -4.40
+
+Reduced chi^2 of the median model: 1.084
+Units: T in K, planet_radius in Jupiter radii (1 R_earth = 0.0891 R_jup).
+Retrieved = weighted median of the posterior; errors = 84th - 50th and 50th - 16th percentiles.
+Published T is the temperature at 10 mbar; published Rp (2.61 R_earth, Benneke et al. 2019)
+is the reference radius of the paper, computed with a different stellar radius.
