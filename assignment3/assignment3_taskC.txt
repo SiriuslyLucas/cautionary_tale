@@ -1,0 +1,23 @@
+Assignment 3 - Task C: retrieval of the synthetic K2-18 b spectrum (Task A)
+
+Optimizer: Nestle (nested sampling), 50 live points
+Forward model: same as Task A (isothermal, H2/He fill He/H2=0.172, 100 layers 1e-4-1e6 Pa,
+               absorption + CIA (H2-H2, H2-He) + Rayleigh; star and planet mass fixed)
+Priors: log10 X in [-12, -1] for H2O, CH4, CO2, CO;  T in [150, 600] K;  Rp in [0.15, 0.30] R_jup
+
+parameter              input    retrieved         +err         -err
+planet_radius         0.2112       0.2112       0.0001       0.0001
+T                   283.0000     282.3890       3.3826       2.5953
+H2O (log10)          -5.7528      -7.5814       1.8333       3.1921
+CH4 (log10)          -2.2957      -2.2890       0.0481       0.0557
+CO2 (log10)          -3.6080      -3.5801       0.1387       0.1276
+CO (log10)           -4.4080      -4.4163       0.1541       0.1385
+
+Units: T in K, planet_radius in Jupiter radii (input 2.37 R_earth = 0.2112 R_jup)
+Retrieved = weighted median of the posterior; errors = 84th - 50th and 50th - 16th percentiles.
+
+95% upper limits (log10 mixing ratio):
+  H2O  < -5.28
+  CH4  < -2.20
+  CO2  < -3.38
+  CO   < -4.17
