@@ -1,0 +1,18 @@
+K2-18 b - Assignment 3 Task A forward model parameters
+
+Planet radius: 2.37 R_earth
+Planet mass: 8.63 M_earth
+Star: blackbody, T = 3457 K, R = 0.411 R_sun
+Semi-major axis: 0.1429 AU
+Temperature profile: isothermal, T = 283 K (equilibrium temperature)
+Fill gases: H2 + He, He/H2 = 0.172
+Atmosphere: 100 layers, 1e-4 - 1e6 Pa
+Contributions: absorption, CIA (H2-H2, H2-He), Rayleigh
+Wavelength grid: 200 log-spaced bins, 0.6 - 5.2 um
+Uncertainty: 1e-5
+
+Random abundances (log-uniform in [1e-8, 1e-2], seed 42):
+  H2O  1.7670e-06  (log10 = -5.753)
+  CH4  5.0616e-03  (log10 = -2.296)
+  CO2  2.4658e-04  (log10 = -3.608)
+  CO   3.9080e-05  (log10 = -4.408)
