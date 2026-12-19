@@ -26,6 +26,7 @@ def main():
     parser.add_argument("-m", "--model", default=None, help="Classification Model for --detect")
     parser.add_argument("-dm", "-detection_mode", default="train", help="Detection modality for --detect: train or evaluate")
     parser.add_argument("-of", "--output_folder", default="model")
+    parser.add_argument("-am", "--atmosphere_mode", default="model", help="Modality for atmospheric modeling (options: model, retrieve")
 
     args = parser.parse_args()
 
@@ -84,13 +85,27 @@ def main():
         else:
             print('Unknown or unimplemented model')
     elif args.atmosphere:
-        parser.error("atmospheric characterisation is not implemented yet; use --transit")
+        if args.atmosphere_mode == "model":
+            from daneel.atmosphere import ForwardModel
+            atm = ForwardModel(input_pars['atmosphere'])
+            atm.build_model()
+            atm.output_model()
+        elif args.atmosphere_mode == "retrieve":
+            from daneel.atmosphere import ForwardModel, Retriever
+            mod = ForwardModel(input_pars['atmosphere'])
+            mod.run()
+            retriever = Retriever(input_pars['atmosphere'])
+            retriever.load_model(mod)
+            retriever.optimize()
+        else:
+            print('I do not know what you want me to do.')
+
+        #parser.error("atmospheric characterisation is not implemented yet; use --transit")
     elif args.dream:
         if "dream" not in input_pars:
             parser.error("--dream needs a 'dream' section in the YAML file (see examples/dream.yaml)")
         # imported here so torch is only needed for --dream
         from daneel.dream import dream
-
         dream(input_pars["dream"])
 
     finish = datetime.now(timezone.utc)

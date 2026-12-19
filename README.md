@@ -50,6 +50,8 @@ python [PATH TO DANEEL SRC]/src/daneel/__main__.py -i <input_file> --transit [--
 -`-dm, -detection_mode`: Detection modality, either train (to train a CNN/RF) or evaluate
 -`-of, --output_folder`: Output folder for training a CNN/RF/DT model (default: `model`)
 - `--dream`: Train a GAN on TESS light curves and generate synthetic transits (see below)
+-`-a, --atmosphere:` Build a forward model of a transmission spectrum and/or run an atmospheric retrieval on a given spectrum, using TauREx
+-`-am`: Modality for atmospheric modeling/retrieval, either model or retrieve
 
 ### Examples
 
@@ -70,11 +72,11 @@ daneel -i examples/RF.yaml --d -m rf -dm evaluate
 # Generate synthetic transit light curves with a GAN (needs PyTorch)
 daneel -i examples/dream.yaml --dream
 
-# Run atmospheric characterization
-daneel -i examples/params.yaml --detect
+# Generate forward model from included K2-18b parameter file
+daneel -i examples/K2-18b.yaml --atmosphere -am model
 
-# Run both detection and atmospheric analysis
-daneel -i examples/params.yaml --atmosphere
+# Run atmospheric retrieval (includes forward model generation using given parameters)
+daneel -i examples/K2-18b.yaml --atmosphere -am retrieve
 ```
 
 ## Dreaming new worlds (`--dream`)
