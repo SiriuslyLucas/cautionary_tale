@@ -1,0 +1,67 @@
+K2-18 b - Assignment 3 Task B: real JWST transmission spectrum
+================================================================
+
+Article
+-------
+Madhusudhan N., Sarkar S., Constantinou S., Holmberg M., Piette A. A. A., Moses J. I. (2023)
+"Carbon-bearing Molecules in a Possible Hycean Atmosphere"
+The Astrophysical Journal Letters, 956, L13.  doi:10.3847/2041-8213/acf577  (arXiv:2309.05566)
+
+Data source
+-----------
+NASA Exoplanet Archive, Atmospheric Spectroscopy table (pl_name = K2-18 b, Madhusudhan et al. 2023, "Figure 3"):
+  - JWST NIRISS SOSS (GR700XD), 0.852 - 2.827 um, 1010 points, R ~ 700
+      transit observed 2023-06-01 (13:49 - 19:36 UTC), 4.9 h
+  - JWST NIRSpec G395H (NRS1 2.73-3.72 um, NRS2 3.82-5.17 um), 2.743 - 5.174 um, 3401 points, R ~ 2700
+      transit observed 2023-01-20/21 (18:37 - 01:11 UTC), 5.3 h
+Saved in K2-18b_spectrum_assignment3_taskB.dat: 4411 points, three columns
+(wavelength [um], transit depth (Rp/Rs)^2, 1-sigma uncertainty). The archive gives depths in %,
+converted here to fractional depth. Mean depth ~ 2946 ppm. The plot shows the native data and the
+data binned to R~25 (NIRISS) and R~55 (NIRSpec), the binning used in Fig. 3 of the paper.
+
+Stellar parameters
+------------------
+Host star K2-18: moderately active M3 dwarf (Benneke et al. 2019)
+  Effective temperature   T_eff ~ 3457 K   (prior on the stellar photosphere temperature, Table 4)
+  Stellar radius          R_s = 0.411 R_sun (Sarkis et al. 2018, as listed in the archive table)
+
+Planetary parameters
+--------------------
+  Planet radius           R_p = 2.61 +/- 0.09 R_earth   (Benneke et al. 2019; Cloutier et al. 2019)
+  Planet mass             M_p = 8.63 +/- 1.35 M_earth   (Benneke et al. 2019; Cloutier et al. 2019)
+  Orbital period          P   = 32.940045 d             (Benneke et al. 2019, fixed in light-curve fits)
+  Scaled semi-major axis  a/R_s = 80.68 +/- 0.68        (weighted average of the JWST light-curve fits, Table 1)
+  Equilibrium temperature T_eq ~ 250 - 300 K            (albedo 0 - 0.3)
+
+Atmospheric retrieval set-up (paper)
+------------------------------------
+H2-rich atmosphere; six-parameter P-T profile; grey cloud deck plus Rayleigh-like haze with partial coverage;
+reference pressure defined at R_p = 2.61 R_earth; free offsets between instruments/detectors tested
+(no offset, one offset for NIRSpec, two offsets for NRS1 and NRS2). Canonical case shown in Fig. 3: one offset
+(NIRSpec offset -41 ppm).
+
+Atmospheric chemistry (Table 2, one-offset case; log10 volume mixing ratios, median and 1-sigma)
+-------------------------------------------------------------------------------------------------
+  CH4    -1.74 (+0.59 / -0.69)     detected at 5.0 sigma
+  CO2    -2.09 (+0.51 / -0.94)     detected at ~3 sigma (2.9 sigma)
+  DMS    -6.35 (+1.59 / -3.60)     tentative, ~1 sigma
+  H2O    < -3.06   (95% upper limit, not detected)
+  NH3    < -4.51   (95% upper limit, not detected)
+  CO     < -3.50   (95% upper limit, not detected)
+  HCN    < -2.92   (95% upper limit)
+  CH3Cl  < -3.80   (95% upper limit)
+So CH4 and CO2 are each ~1% by volume; H2O, NH3 and CO are not detected.
+
+Other retrieved parameters (Table 3, one-offset case)
+-----------------------------------------------------
+  Temperature at 10 mbar   T = 242 (-57 / +79) K
+  log10(P_ref / bar)       -2.48 +/- 0.47
+  Cloud/haze coverage      ~0.63
+  Cloudy/hazy model preferred over a clear one at 2.8 - 3.2 sigma
+
+Interpretation (paper)
+----------------------
+Abundant CH4 and CO2 together with the non-detection of NH3 are consistent with chemical predictions for an
+ocean beneath a temperate H2-rich atmosphere (a "Hycean" world), although other interior/surface scenarios are
+not excluded. The CH4 detection resolves the "missing methane" problem from the earlier HST data. The DMS hint
+is weak (~1 sigma in the canonical case) and needs further observations.
