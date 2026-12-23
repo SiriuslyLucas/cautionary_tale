@@ -1,0 +1,17 @@
+K2-18 b - forward model parameters
+
+Planet radius: 0.211000 R_Jupiter
+Planet mass: 0.028070 M_Jupiter
+Star: blackbody, T = 3457 K, R = 0.411 R_sun
+Semi-major axis: 0.1429 AU
+Temperature profile: isothermal, T = 283 K (equilibrium temperature)
+Fill gases: H2 + He, Fill Ratio = 0.172
+Atmosphere: 100 layers, 1e-4 - 1e6 Pa
+Contributions: absorption, Rayleigh
+Wavelength grid: 200 log-spaced bins, 0.60 - 5.20 um
+Uncertainty: 1e-5
+
+  H2O  1.0000e-04  (log10 = -4.000)
+  CH4  1.0000e-03  (log10 = -3.000)
+  CO2  1.0000e-05  (log10 = -5.000)
+  CO   1.0000e-05  (log10 = -5.000)

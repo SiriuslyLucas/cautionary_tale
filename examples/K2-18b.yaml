@@ -28,8 +28,9 @@ atmosphere:
   use_cia: True
   
   # Retrieval parameters, specify prior values if possible (forward model values taken as default)
-  fit_molecules: ['H2O', 'CH4']
-  prior_molecular_boundaries: [[1.0e-05, 1.0e-02], [1.0e-5, 1.0e-2]]
+  # Any fitting molecules must also be in molecules for forward modeling
+  fit_molecules: ['H2O', 'CH4', 'CO2', 'CO']
+  prior_molecular_boundaries: [[1.0e-05, 1.0e-02], [1.0e-5, 1.0e-2], [1.0e-12, 1.0e-3], [1.0e-12, 1.0e-3]]
   num_live_points: 50
   dump_model: False
   

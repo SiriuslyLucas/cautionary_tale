@@ -1,0 +1,23 @@
+Retrieval Results
+
+Optimizer: Nestle (nested sampling), 50 live points
+Forward model: (isothermal, H2/He fill 0.17, 100 layers 1e-4-1e6 Pa,
+               absorption + CIA + Rayleigh; star and planet mass fixed)
+Priors:H2O: log10 X in [-5.00, -2.00], CH4: log10 X in [-5.00, -2.00], CO2: log10 X in [-12.00, -3.00], CO: log10 X in [-12.00, -3.00] For: H2O CH4 CO2 CO; T in [272, 292] K;  Rp in [0.20, 0.22] R_jup
+
+parameter              input    retrieved         +err         -err
+planet_radius         0.2110       0.2066       0.0009       0.0009
+T                   282.7077     282.1614       6.1968       5.6643
+H2O (log10)          -4.0000      -2.7375       0.5263       0.7783
+CH4 (log10)          -3.0000      -4.2010       0.7089       0.5152
+CO2 (log10)          -5.0000      -7.3806       3.3452       3.1039
+CO (log10)           -5.0000      -7.8667       3.2845       2.1372
+
+Units: T in K, planet_radius in Jupiter radii
+Retrieved = weighted median of the posterior; errors = 84th - 50th and 50th - 16th percentiles.
+
+95% upper limits (log10 mixing ratio):
+  H2O  < -2.07
+  CH4  < -3.00
+  CO2  < -3.38
+  CO   < -3.72

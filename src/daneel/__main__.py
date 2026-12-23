@@ -97,6 +97,13 @@ def main():
             retriever = Retriever(input_pars['atmosphere'])
             retriever.load_model(mod)
             retriever.optimize()
+        elif args.atmosphere_mode == "plot": # Secret option to plot data with forward model
+            from daneel.atmosphere import ForwardModel, Retriever
+            mod = ForwardModel(input_pars['atmosphere'])
+            mod.run()
+            retriever = Retriever(input_pars['atmosphere'])
+            retriever.load_model(mod)
+            retriever.plot_data()
         else:
             print('I do not know what you want me to do.')
 

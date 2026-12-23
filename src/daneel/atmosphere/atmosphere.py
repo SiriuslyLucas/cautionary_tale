@@ -63,6 +63,10 @@ class ForwardModel:
         if self.rand_abundances:
             self.abundances = 10 ** np.random.uniform(-8, -2, len(self.molecules))  # between 1e-8 and 1e-2
 
+        # Can choose to add gaussian noise to data
+        self.add_gaussian_noise = params.get('add_gaussian_noise', False)
+        self.noise_level = params.get("noise_level", 1.0e-5)
+
         from taurex.cache import OpacityCache, CIACache
         OpacityCache().clear_cache()
         OpacityCache().set_opacity_path(self.xsec_path)
@@ -133,11 +137,14 @@ class ForwardModel:
         wl = 10000 / bin_wn
         order = np.argsort(wl)
         wl, rprs = wl[order], bin_rprs[order]
+
         # Fake error bars, for data completeness
         rng = np.random.default_rng(self.random_state)
-        noise_level = 1e-5
-        noisy_rprs = bin_rprs + rng.normal(0, noise_level, size=bin_rprs.shape)
-        err = np.full_like(rprs, noise_level)
+        err = np.full_like(rprs, self.noise_level)
+        # Optionally add gaussian noise to data
+        if self.add_gaussian_noise:
+            rprs = rprs + rng.normal(0, self.noise_level, size=rprs.shape)
+            err = np.full_like(rprs, self.noise_level)
 
         np.savetxt(self.out_path + self.pl_name + "_model_spectrum.dat",
                    np.column_stack([wl, rprs, err]),
@@ -147,7 +154,7 @@ class ForwardModel:
         plt.errorbar(wl, rprs, yerr=err, fmt='.-', ms=3)
         plt.xscale('log')
         plt.xlabel('Wavelength (um)')
-        plt.ylabel('(Rp/Rs)$^2$ (ppm)')
+        plt.ylabel('(Rp/Rs)$^2$')
         plt.title(self.pl_name + ' forward model (TauREx)')
         plt.tight_layout()
         plt.savefig(self.out_path + self.pl_name + "_model_spectrum.png", dpi=150)
@@ -226,6 +233,10 @@ class Retriever:
         self.fit_molecules = params.get("fit_molecules", self.molecules)
         self.rand_abundances = params.get("randomize_abundances", False)
         self.abundances = params.get("abundances", [1.767e-06, 5.062e-03, 2.466e-04, 3.908e-05])
+
+        for mol in self.fit_molecules:
+            if mol not in self.molecules:
+                print(mol + ' not included in forward model')
 
         np.random.seed(self.random_state)
         if self.rand_abundances:
@@ -309,7 +320,7 @@ class Retriever:
             print('No forward model loaded, plotting only data...')
 
         plt.xlabel('Wavelength (um)')
-        plt.ylabel('(Rp/Rs)$^2$ (ppm)')
+        plt.ylabel('(Rp/Rs)$^2$')
         if plotting_synth:
             plt.title('Observed vs. Synthetic Spectra')
         else:
@@ -351,10 +362,25 @@ class Retriever:
         self.optim.update_model(np.array([results[name][0] for name in names]))
         bin_wn, best_model, _, _ = self.obin.bin_model(self.fm.transmission_model.model(self.obs.wavenumberGrid))
 
-        labels = {'planet_radius': 'R$_p$ (R$_J$)', 'T': 'T (K)', 'H2O': 'log H$_2$O',
-                  'CH4': 'log CH$_4$', 'CO2': 'log CO$_2$', 'CO': 'log CO'}
+        labels = {'planet_radius': 'R$_p$ (R$_J$)', 'T': 'T (K)'}
+        if 'H20' in self.fit_molecules:
+            labels['H2O'] = 'log H$_2$O'
+        if 'CH4' in self.fit_molecules:
+            labels['CH4'] = 'log CH$_4$'
+        if 'CO2' in self.fit_molecules:
+            labels['CO2'] = 'log CO$_2$'
+        if 'CO' in self.fit_molecules:
+            labels['CO'] = 'log CO'
+        if 'O2' in self.fit_molecules:
+            labels['O2'] = 'log O$_2$'
+        for mol in self.fit_molecules:
+            if mol not in labels:
+                labels[mol] = 'log ' + str(mol)
 
         # ---- Plot 1: posterior distributions ----
+        if len(names) > 6:
+            print('Posterior distribution plots may not appear correctly with >6 fitting parameters')
+
         fig, axes = plt.subplots(2, 3, figsize=(12, 6.5))
         for ax, (i, name) in zip(axes.flat, enumerate(names)):
             lo, hi = weighted_quantiles(samples[:, i], weights, [0.001, 0.999])
@@ -427,4 +453,16 @@ class Retriever:
             for i, name in enumerate(names):
                 if name in self.fit_molecules:
                     f.write("  %-4s < %.2f\n" % (name, weighted_quantiles(samples[:, i], weights, 0.95)))
+
+        # ---- Save output spectrum ----
+        best_wl = 10000 / bin_wn
+        order = np.argsort(best_wl)
+        best_wl, best_model = best_wl[order], best_model[order]
+
+        # Fake error bars, for data completeness
+        noise_level = 1e-5
+        best_err = np.full_like(best_model, noise_level)
+
+        np.savetxt(self.out_path + self.pl_name + "_retrieved_spectrum.dat",
+                   np.column_stack([best_wl, best_model, best_err]), header="wavelength_um  (Rp/Rs)^2  uncertainty")
 
